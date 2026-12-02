@@ -163,7 +163,45 @@ fi
 echo "==> Clearing Laravel caches"
 (cd "$PANEL_PATH" && php artisan optimize:clear)
 
+ensure_node_and_yarn() {
+  if ! command -v node >/dev/null 2>&1; then
+    local candidate_dirs=(
+      "/usr/local/bin"
+      "/usr/bin"
+      "/snap/bin"
+    )
+    local user_home=""
+    if [[ -n "${SUDO_USER:-}" ]]; then
+      user_home=$(eval echo "~$SUDO_USER" 2>/dev/null || true)
+    fi
+    for base in "$HOME" "$user_home" "/root"; do
+      [[ -z "$base" ]] && continue
+      for d in "$base"/.nvm/versions/node/*/bin "$base"/.volta/bin "$base"/.local/share/fnm/node-versions/*/installation/bin; do
+        [[ -d "$d" ]] && candidate_dirs+=("$d")
+      done
+    done
+    for d in "${candidate_dirs[@]}"; do
+      if [[ -x "$d/node" ]]; then
+        export PATH="$d:$PATH"
+        break
+      fi
+    done
+  fi
+
+  if ! command -v node >/dev/null 2>&1; then
+    echo "Error: 'node' is not installed or not in PATH (checked system & nvm/volta/fnm paths)." >&2
+    echo "Install Node.js (e.g. curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt-get install -y nodejs) and Yarn, then re-run." >&2
+    exit 1
+  fi
+
+  if ! command -v yarn >/dev/null 2>&1; then
+    echo "Error: 'yarn' is not installed or not in PATH. Install Yarn (npm install -g yarn) and re-run." >&2
+    exit 1
+  fi
+}
+
 if [[ "$SKIP_BUILD" -eq 0 ]]; then
+  ensure_node_and_yarn
   if [[ ! -d "$PANEL_PATH/node_modules/xterm-addon-unicode11" ]]; then
     echo "==> Syncing panel node_modules with yarn.lock"
     (cd "$PANEL_PATH" && yarn install --frozen-lockfile)
