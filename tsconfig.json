@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/api/http": ["tests/frontend/shims/http.ts"],
+      "@/state/server": ["tests/frontend/shims/serverState.ts"],
+      "@/*": ["overlay/resources/scripts/*"]
+    }
+  },
+  "include": [
+    "overlay/resources/scripts/**/*",
+    "tests/frontend/**/*"
+  ]
+}

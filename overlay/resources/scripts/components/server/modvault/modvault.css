@@ -1,0 +1,159 @@
+:root {
+    --mv-bg-canvas: var(--nebula-surface, rgba(17, 22, 37, 0.74));
+    --mv-bg-surface: var(--nebula-surface-solid, #111625);
+    --mv-bg-elevated: #182036;
+    --mv-bg-inset: var(--nebula-inset, rgba(7, 9, 15, 0.68));
+    --mv-border: var(--nebula-border, rgba(255, 255, 255, 0.08));
+    --mv-border-strong: var(--nebula-border-accent, rgba(99, 102, 241, 0.45));
+    --mv-text-primary: var(--nebula-text, #f1f5f9);
+    --mv-text-muted: var(--nebula-muted, #94a3b8);
+    --mv-accent-primary: var(--nebula-accent, #6366f1);
+    --mv-accent-hover: #4f46e5;
+    --mv-status-ok: var(--nebula-ok, #10b981);
+    --mv-status-warn: var(--nebula-warn, #f59e0b);
+    --mv-status-danger: var(--nebula-danger, #ef4444);
+}
+
+.mv-shell {
+    font-family: 'Fira Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--mv-bg-canvas);
+    color: var(--mv-text-primary);
+    border: 1px solid var(--mv-border);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.mv-mono {
+    font-family: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+}
+
+.mv-surface {
+    background-color: var(--mv-bg-surface);
+    border: 1px solid var(--mv-border);
+    border-radius: 8px;
+}
+
+.mv-inset {
+    background-color: var(--mv-bg-inset);
+    border: 1px solid var(--mv-border);
+    border-radius: 6px;
+}
+
+.mv-focusable {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.mv-focusable:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.mv-focusable:focus-visible {
+    outline: 2px solid var(--mv-accent-primary);
+    outline-offset: 2px;
+}
+
+.mv-card {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.mv-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--mv-border-strong);
+    box-shadow: 0 10px 24px -14px rgba(59, 130, 246, 0.35);
+}
+
+.mv-card-enter {
+    opacity: 0;
+    animation: mvCardReveal 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(min(var(--mv-idx, 0), 10) * 28ms);
+}
+
+.mv-panel-enter {
+    animation: mvPanelFade 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mv-drawer-enter {
+    animation: mvDrawerSlide 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mv-backdrop-enter {
+    backdrop-filter: blur(8px);
+    animation: mvBackdropFade 180ms ease-out;
+}
+
+.mv-modal-enter {
+    animation: mvModalReveal 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mvCardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes mvPanelFade {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes mvDrawerSlide {
+    from {
+        opacity: 0;
+        transform: translateX(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes mvBackdropFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes mvModalReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mv-card,
+    .mv-focusable {
+        transition: none;
+    }
+    .mv-card:hover {
+        transform: none;
+    }
+    .mv-card-enter,
+    .mv-panel-enter,
+    .mv-drawer-enter,
+    .mv-backdrop-enter,
+    .mv-modal-enter {
+        opacity: 1;
+        animation: none;
+    }
+}

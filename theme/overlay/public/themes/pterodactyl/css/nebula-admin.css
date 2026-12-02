@@ -1,0 +1,79 @@
+/* Nebula Vibrant Aurora theme overlay for Pterodactyl AdminLTE */
+body,
+.wrapper,
+.content-wrapper {
+    background-color: #090817 !important;
+    color: #f8fafc !important;
+}
+
+.main-header .navbar,
+.main-header .logo {
+    background-color: #0f0d21 !important;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.16) !important;
+}
+
+.main-sidebar,
+.left-side {
+    background-color: #0f0d21 !important;
+    border-right: 1px solid rgba(167, 139, 250, 0.16) !important;
+}
+
+.sidebar-menu > li.active > a,
+.sidebar-menu > li:hover > a {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.32), rgba(34, 211, 238, 0.14)) !important;
+    border-left-color: #22d3ee !important;
+    color: #ffffff !important;
+}
+
+.box {
+    background: #16132c !important;
+    border: 1px solid rgba(167, 139, 250, 0.18) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 14px 36px -18px rgba(124, 58, 237, 0.45) !important;
+}
+
+.box-header.with-border {
+    border-bottom: 1px solid rgba(167, 139, 250, 0.16) !important;
+}
+
+.box-footer {
+    background-color: rgba(9, 8, 23, 0.5) !important;
+    border-top: 1px solid rgba(167, 139, 250, 0.16) !important;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.form-control,
+.select2-container--default .select2-selection--single {
+    background-color: #090817 !important;
+    border-color: rgba(167, 139, 250, 0.24) !important;
+    color: #f8fafc !important;
+    border-radius: 6px !important;
+}
+
+.form-control:focus {
+    border-color: #22d3ee !important;
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25) !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%) !important;
+    border-color: #7c3aed !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%) !important;
+    border-color: #8b5cf6 !important;
+}
+
+.table > thead > tr > th,
+.table > tbody > tr > td {
+    border-color: rgba(167, 139, 250, 0.14) !important;
+}
+
+.main-footer {
+    background-color: #0f0d21 !important;
+    border-top: 1px solid rgba(167, 139, 250, 0.16) !important;
+    color: #a5b4fc !important;
+}

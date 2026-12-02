@@ -1,0 +1,9 @@
+node_modules/
+.modvault-backups/
+.nebula-theme-backups/
+.modvault-suite-backups/
+dist/
+.env
+.DS_Store
+Thumbs.db
+*.log

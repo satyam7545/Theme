@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PANEL_PATH="/var/www/pterodactyl"
+INSTALL_MODVAULT=1
+INSTALL_THEME=1
+SKIP_BUILD=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --path)
+      PANEL_PATH="$2"
+      shift 2
+      ;;
+    --modvault-only)
+      INSTALL_MODVAULT=1
+      INSTALL_THEME=0
+      shift
+      ;;
+    --theme-only)
+      INSTALL_MODVAULT=0
+      INSTALL_THEME=1
+      shift
+      ;;
+    --skip-build)
+      SKIP_BUILD=1
+      shift
+      ;;
+    *)
+      echo "Unknown option: $1"
+      echo "Usage: sudo bash install.sh [--path /var/www/pterodactyl] [--modvault-only | --theme-only] [--skip-build]"
+      exit 1
+      ;;
+  esac
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ ! -f "$PANEL_PATH/artisan" ]]; then
+  echo "Error: Pterodactyl panel not found at $PANEL_PATH"
+  exit 1
+fi
+
+for cmd in php yarn; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Error: Required command '$cmd' is not installed."
+    exit 1
+  fi
+done
+
+BACKUP_DIR="$PANEL_PATH/.modvault-suite-backups/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$BACKUP_DIR"
+
+echo "==> Backing up core Pterodactyl files to $BACKUP_DIR"
+CORE_FILES=(
+  "routes/api-client.php"
+  "routes/admin.php"
+  "resources/views/layouts/admin.blade.php"
+  "resources/scripts/routers/routes.ts"
+  "resources/scripts/routers/DashboardRouter.tsx"
+  "resources/scripts/routers/ServerRouter.tsx"
+  "resources/scripts/routers/AuthenticationRouter.tsx"
+  "resources/scripts/assets/tailwind.css"
+  "resources/scripts/components/server/files/style.module.css"
+  "tailwind.config.js"
+)
+
+for rel in "${CORE_FILES[@]}"; do
+  if [[ -f "$PANEL_PATH/$rel" ]]; then
+    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+    cp "$PANEL_PATH/$rel" "$BACKUP_DIR/$rel"
+  fi
+done
+
+inject_php() {
+  local mode="$1" # after | before
+  local file="$2"
+  local marker="$3"
+  local anchor="$4"
+  local block="$5"
+
+  if grep -qF "$marker" "$file"; then
+    echo "  - Hook already present in ${file#$PANEL_PATH/}"
+    return
+  fi
+
+  php -r '
+    [$mode, $file, $anchor, $block] = array_slice($argv, 1);
+    $content = file_get_contents($file);
+    if (strpos($content, $anchor) === false) {
+        fwrite(STDERR, "Anchor not found in {$file}: {$anchor}\n");
+        exit(1);
+    }
+    $replacement = $mode === "after" ? ($anchor . "\n" . $block) : ($block . "\n" . $anchor);
+    $pos = strpos($content, $anchor);
+    $updated = substr_replace($content, $replacement, $pos, strlen($anchor));
+    file_put_contents($file, $updated);
+  ' "$mode" "$file" "$anchor" "$block"
+}
+
+if [[ "$INSTALL_MODVAULT" -eq 1 ]]; then
+  echo "==> Installing ModVault backend & UI overlay"
+  cp -r "$SCRIPT_DIR/overlay/." "$PANEL_PATH/"
+
+  inject_php "after" \
+    "$PANEL_PATH/routes/api-client.php" \
+    "MODVAULT_CLIENT_ROUTES" \
+    "Route::get('/', [Client\Servers\ServerController::class, 'index'])->name('api:client:server.view');" \
+    "    // MODVAULT_CLIENT_ROUTES
+    require base_path('routes/modvault-client.php');"
+
+  inject_php "after" \
+    "$PANEL_PATH/routes/admin.php" \
+    "MODVAULT_ADMIN_ROUTES" \
+    "Route::get('/', [Admin\BaseController::class, 'index'])->name('admin.index');" \
+    "
+// MODVAULT_ADMIN_ROUTES
+require base_path('routes/modvault-admin.php');"
+
+  inject_php "before" \
+    "$PANEL_PATH/resources/views/layouts/admin.blade.php" \
+    "admin.modvault" \
+    '<li class="header">MANAGEMENT</li>' \
+    "                        <li class=\"{{ ! starts_with(Route::currentRouteName(), 'admin.modvault') ?: 'active' }}\">
+                            <a href=\"{{ route('admin.modvault') }}\">
+                                <i class=\"fa fa-cubes\"></i> <span>ModVault</span>
+                            </a>
+                        </li>"
+
+  inject_php "before" \
+    "$PANEL_PATH/resources/scripts/routers/routes.ts" \
+    "ModVaultContainer" \
+    "import React" \
+    "import ModVaultContainer from '@/components/server/modvault/ModVaultContainer';"
+
+  inject_php "before" \
+    "$PANEL_PATH/resources/scripts/routers/routes.ts" \
+    "path: '/modvault'" \
+    "        {
+            path: '/databases'," \
+    "        {
+            path: '/modvault',
+            permission: 'file.read',
+            name: 'Plugins & Mods',
+            component: ModVaultContainer,
+        },"
+
+  echo "==> Running database migrations"
+  (cd "$PANEL_PATH" && php artisan migrate --force)
+fi
+
+if [[ "$INSTALL_THEME" -eq 1 ]]; then
+  echo "==> Installing Nebula Aurora theme overlay"
+  cp -r "$SCRIPT_DIR/theme/overlay/." "$PANEL_PATH/"
+
+  inject_php "after" \
+    "$PANEL_PATH/resources/views/layouts/admin.blade.php" \
+    "nebula-admin.css" \
+    "{!! Theme::css('css/pterodactyl.css?t={cache-version}') !!}" \
+    '            <link rel="stylesheet" href="/themes/pterodactyl/css/nebula-admin.css">'
+fi
+
+echo "==> Clearing Laravel caches"
+(cd "$PANEL_PATH" && php artisan optimize:clear)
+
+if [[ "$SKIP_BUILD" -eq 0 ]]; then
+  if [[ ! -d "$PANEL_PATH/node_modules/xterm-addon-unicode11" ]]; then
+    echo "==> Syncing panel node_modules with yarn.lock"
+    (cd "$PANEL_PATH" && yarn install --frozen-lockfile)
+  fi
+
+  echo "==> Building Pterodactyl production assets"
+  (cd "$PANEL_PATH" && NODE_OPTIONS=--openssl-legacy-provider yarn build:production || yarn build:production)
+fi
+
+OWNER=$(stat -c "%U:%G" "$PANEL_PATH/storage")
+echo "==> Setting file ownership to $OWNER"
+chown -R "$OWNER" \
+  "$PANEL_PATH/resources" \
+  "$PANEL_PATH/routes" \
+  "$PANEL_PATH/public" \
+  "$PANEL_PATH/tailwind.config.js" \
+  "$PANEL_PATH/app" \
+  "$PANEL_PATH/config" \
+  "$PANEL_PATH/database"
+
+if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet pteroq; then
+  echo "==> Restarting pteroq queue worker"
+  systemctl restart pteroq
+fi
+
+echo "==> Installation complete."
