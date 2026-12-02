@@ -30,6 +30,18 @@ a:focus {
     background-color: rgba(15, 13, 33, 0.92) !important;
     backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(167, 139, 250, 0.18) !important;
+    color: #f8fafc !important;
+}
+
+.main-header .navbar .sidebar-toggle,
+.main-header .navbar .nav > li > a {
+    color: #e2e8f0 !important;
+}
+
+.main-header .navbar .sidebar-toggle:hover,
+.main-header .navbar .nav > li > a:hover {
+    background-color: rgba(124, 58, 237, 0.22) !important;
+    color: #ffffff !important;
 }
 
 .main-sidebar,
@@ -61,10 +73,16 @@ a:focus {
 }
 
 .content-header > h1 > small {
-    color: #a5b4fc !important;
+    color: #94a3b8 !important;
 }
 
 .box,
+.box.box-primary,
+.box.box-info,
+.box.box-success,
+.box.box-warning,
+.box.box-danger,
+.box.box-default,
 .info-box,
 .nav-tabs-custom {
     background: rgba(22, 19, 44, 0.86) !important;
@@ -75,7 +93,13 @@ a:focus {
     color: #f8fafc !important;
 }
 
-.box-header,
+.box-header {
+    background: rgba(9, 8, 23, 0.55) !important;
+    color: #f8fafc !important;
+    border-top-left-radius: 12px !important;
+    border-top-right-radius: 12px !important;
+}
+
 .box-title {
     color: #f8fafc !important;
 }
@@ -143,6 +167,18 @@ a:focus {
     background-color: #16132c !important;
     border-color: rgba(167, 139, 250, 0.24) !important;
     color: #cbd5e1 !important;
+}
+
+.input-group .form-control:first-child {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.input-group-addon:last-child {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-top-right-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
 }
 
 .btn {
@@ -220,6 +256,12 @@ a:focus {
 .table > thead > tr > th,
 .table > tbody > tr > td {
     border-color: rgba(167, 139, 250, 0.16) !important;
+    color: #e2e8f0;
+}
+
+.table > thead > tr > th {
+    color: #f8fafc !important;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.22) !important;
 }
 
 .table-hover > tbody > tr:hover {
