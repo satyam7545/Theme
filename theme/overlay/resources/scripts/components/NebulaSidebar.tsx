@@ -139,7 +139,7 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
                         <SearchContainer />
                     </div>
 
-                    <nav className="flex-1 overflow-y-auto space-y-1 pr-1">
+                    <nav className="flex-1 overflow-y-auto nebula-scroll space-y-1 pr-1">
                         <NavLink to="/" exact onClick={closeMobile} className="nebula-nav-link">
                             <FontAwesomeIcon icon={faLayerGroup} className="w-4 text-center" />
                             <span>Servers</span>

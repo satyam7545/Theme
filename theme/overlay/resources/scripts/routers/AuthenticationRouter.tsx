@@ -14,18 +14,16 @@ export default () => {
 
     return (
         <div className={'nebula-auth-shell'}>
-            <div className={'nebula-auth-card'}>
-                <Switch location={location}>
-                    <Route path={`${path}/login`} component={LoginContainer} exact />
-                    <Route path={`${path}/login/checkpoint`} component={LoginCheckpointContainer} />
-                    <Route path={`${path}/password`} component={ForgotPasswordContainer} exact />
-                    <Route path={`${path}/password/reset/:token`} component={ResetPasswordContainer} />
-                    <Route path={`${path}/checkpoint`} />
-                    <Route path={'*'}>
-                        <NotFound onBack={() => history.push('/auth/login')} />
-                    </Route>
-                </Switch>
-            </div>
+            <Switch location={location}>
+                <Route path={`${path}/login`} component={LoginContainer} exact />
+                <Route path={`${path}/login/checkpoint`} component={LoginCheckpointContainer} />
+                <Route path={`${path}/password`} component={ForgotPasswordContainer} exact />
+                <Route path={`${path}/password/reset/:token`} component={ResetPasswordContainer} />
+                <Route path={`${path}/checkpoint`} />
+                <Route path={'*'}>
+                    <NotFound onBack={() => history.push('/auth/login')} />
+                </Route>
+            </Switch>
         </div>
     );
 };

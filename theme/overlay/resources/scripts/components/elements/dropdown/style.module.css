@@ -1,0 +1,66 @@
+.menu {
+  @apply relative inline-block text-left;
+
+  & .button {
+    @apply inline-flex justify-center items-center w-full py-2 text-neutral-100 rounded-lg;
+    @apply transition-all duration-150;
+
+    &:hover, &[aria-expanded="true"] {
+      background-color: rgba(124, 58, 237, 0.20);
+      color: #ffffff;
+    }
+
+    &:focus, &:focus-within, &:active {
+      @apply ring-2 ring-opacity-60 ring-cyan-400 text-white outline-none;
+    }
+
+    & svg {
+      @apply w-5 h-5 transition-transform duration-75;
+    }
+
+    &[aria-expanded="true"] svg[data-animated="true"] {
+      @apply rotate-180;
+    }
+  }
+
+  & .items_container {
+    @apply absolute right-0 mt-2 origin-top-right rounded-xl z-20 p-1;
+    background: rgba(16, 13, 34, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(167, 139, 250, 0.24);
+    box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.85), 0 0 24px -12px rgba(124, 58, 237, 0.4);
+  }
+}
+
+.menu_item {
+  @apply flex items-center rounded-lg w-full px-2.5 py-2 text-sm text-neutral-200 transition-colors duration-100;
+
+  & svg {
+    @apply w-4 h-4 mr-3 text-cyan-400;
+  }
+
+  &:hover, &:focus {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.45), rgba(34, 211, 238, 0.20));
+    color: #ffffff;
+
+    & svg {
+      color: #ffffff;
+    }
+  }
+
+  &.danger {
+    &:hover, &:focus {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.65), rgba(244, 63, 94, 0.45));
+      color: #fff1f2;
+
+      & svg {
+        color: #fff1f2;
+      }
+    }
+  }
+
+  &.disabled {
+    @apply cursor-not-allowed opacity-35 hover:bg-transparent focus:bg-transparent;
+  }
+}

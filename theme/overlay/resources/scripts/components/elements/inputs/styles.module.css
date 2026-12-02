@@ -1,0 +1,28 @@
+.checkbox_input {
+    @apply w-4 h-4 rounded-sm border-neutral-500 bg-neutral-900 text-primary-500;
+
+    &:focus, &:active {
+        @apply ring-2 ring-cyan-400 ring-offset-2 ring-offset-neutral-900;
+    }
+
+    &.indeterminate:checked {
+        @apply text-primary-500/60 border border-primary-500;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3E%3Cpath fill-rule='evenodd' d='M5 10a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+}
+
+.text_input {
+    @apply transition-all duration-150;
+    @apply w-full rounded-lg px-4 py-2 outline-none border text-gray-50;
+    background-color: rgba(9, 8, 23, 0.78);
+    border-color: rgba(167, 139, 250, 0.20);
+
+    &:focus, &:active {
+        border-color: #22d3ee;
+        box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25);
+    }
+
+    &.loose {
+        @apply px-6 py-3;
+    }
+}

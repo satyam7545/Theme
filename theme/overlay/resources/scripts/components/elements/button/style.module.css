@@ -1,0 +1,106 @@
+.button {
+    @apply px-4 py-2 inline-flex items-center justify-center;
+    @apply rounded-lg text-sm font-semibold transition-all duration-150 border;
+    @apply focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-cyan-400 focus:outline-none;
+
+    /* Sizing Controls */
+    &.small {
+        @apply px-3.5 py-0 h-8 font-medium text-xs focus:ring-2;
+    }
+
+    &.large {
+        @apply px-5 py-3 text-base;
+    }
+
+    &.secondary {
+        @apply text-gray-50 bg-transparent border-transparent;
+
+        &:disabled {
+            background: transparent !important;
+        }
+    }
+
+    &:disabled {
+        @apply cursor-not-allowed opacity-60;
+    }
+
+    &.square {
+        @apply p-0 w-12 h-12;
+
+        &.small {
+            @apply w-8 h-8;
+        }
+    }
+}
+
+.primary {
+    color: #f8fafc;
+    border-color: rgba(167, 139, 250, 0.40);
+    background-image: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+    box-shadow: 0 6px 18px -6px rgba(124, 58, 237, 0.65);
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+        background-image: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+        border-color: rgba(34, 211, 238, 0.50);
+    }
+
+    &.secondary {
+        background-image: none;
+        box-shadow: none;
+        border-color: rgba(167, 139, 250, 0.30);
+
+        &:hover:not(:disabled),
+        &:active:not(:disabled) {
+            background-image: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+        }
+    }
+}
+
+.text {
+    color: #f1f5f9;
+    background-color: rgba(22, 19, 44, 0.82);
+    border-color: rgba(167, 139, 250, 0.24);
+    backdrop-filter: blur(12px);
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+        color: #ffffff;
+        background-color: rgba(38, 32, 74, 0.90);
+        border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    &.secondary {
+        background-color: transparent;
+        border-color: transparent;
+
+        &:hover:not(:disabled),
+        &:active:not(:disabled) {
+            background-color: rgba(124, 58, 237, 0.18);
+            border-color: rgba(167, 139, 250, 0.24);
+        }
+    }
+}
+
+.danger {
+    color: #fff1f2;
+    border-color: rgba(244, 63, 94, 0.45);
+    background-image: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+    box-shadow: 0 6px 18px -6px rgba(244, 63, 94, 0.55);
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+        background-image: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
+    }
+
+    &.secondary {
+        background-image: none;
+        box-shadow: none;
+        border-color: rgba(244, 63, 94, 0.35);
+
+        &:hover:not(:disabled),
+        &:active:not(:disabled) {
+            background-image: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+        }
+    }
+}

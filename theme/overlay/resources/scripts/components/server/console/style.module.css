@@ -1,0 +1,82 @@
+.stat_block {
+    @apply flex items-center rounded-xl shadow-lg relative border;
+    @apply col-span-3 md:col-span-2 lg:col-span-6;
+    @apply px-3 py-2.5 md:p-3.5 lg:p-4;
+    background-color: rgba(22, 19, 44, 0.74) !important;
+    border-color: rgba(167, 139, 250, 0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    & > .status_bar {
+        @apply w-1 h-full absolute left-0 top-0 rounded-l-xl sm:hidden;
+    }
+
+    & > .icon {
+        @apply hidden flex-shrink-0 items-center justify-center rounded-lg shadow-md w-12 h-12;
+        @apply transition-colors duration-500;
+        @apply sm:flex sm:mr-4;
+        border: 1px solid rgba(167, 139, 250, 0.22);
+
+        & > svg {
+            @apply w-6 h-6 m-auto;
+        }
+    }
+}
+
+.terminal {
+    @apply flex flex-col w-full rounded-xl overflow-hidden;
+    border: 1px solid rgba(167, 139, 250, 0.20);
+    box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.8), 0 0 32px -18px rgba(124, 58, 237, 0.35);
+
+    & .overflows_container {
+        @apply -ml-4 sm:ml-0;
+        width: calc(100% + 2rem);
+
+        @screen sm {
+            @apply w-full;
+        }
+    }
+
+    & > .container {
+        @apply rounded-t-xl p-1 sm:p-2 min-h-[16rem] flex-1 font-mono text-sm;
+        background-color: rgba(6, 5, 16, 0.94);
+
+        & #terminal {
+            @apply h-full;
+
+            &::-webkit-scrollbar-track {
+                @apply w-2;
+            }
+
+            &::-webkit-scrollbar-thumb {
+                background: rgba(167, 139, 250, 0.3);
+                border-radius: 9999px;
+            }
+        }
+    }
+
+    & .command_icon {
+        @apply flex items-center top-0 left-0 absolute z-10 select-none h-full px-3 transition-colors duration-100 text-cyan-400;
+    }
+
+    & .command_input {
+        @apply relative px-2 text-gray-100 pl-10 pr-4 py-2.5 w-full font-mono text-sm sm:rounded-b-xl;
+        @apply focus:ring-0 outline-none focus-visible:outline-none;
+        @apply border-0 border-t border-b-2 border-transparent transition-colors duration-150;
+        background-color: rgba(15, 13, 33, 0.92);
+        border-top-color: rgba(167, 139, 250, 0.16);
+
+        &:active,
+        &:focus {
+            border-bottom-color: #22d3ee;
+        }
+    }
+}
+
+.chart_container {
+    @apply rounded-xl shadow-lg pt-2 border relative overflow-hidden;
+    background-color: rgba(22, 19, 44, 0.74) !important;
+    border-color: rgba(167, 139, 250, 0.18) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
