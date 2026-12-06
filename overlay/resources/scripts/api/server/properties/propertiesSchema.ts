@@ -1,0 +1,590 @@
+export type PropertyCategory =
+    | 'general'
+    | 'world'
+    | 'security'
+    | 'network'
+    | 'performance'
+    | 'advanced';
+
+export type PropertyFieldType = 'boolean' | 'number' | 'select' | 'text' | 'motd' | 'password';
+
+export interface PropertyOption {
+    value: string;
+    label: string;
+}
+
+export interface PropertyDefinition {
+    key: string;
+    label: string;
+    description: string;
+    category: PropertyCategory;
+    type: PropertyFieldType;
+    defaultValue: string;
+    options?: PropertyOption[];
+    min?: number;
+    max?: number;
+    placeholder?: string;
+}
+
+export const PROPERTY_CATEGORIES: { id: PropertyCategory; label: string; description: string }[] = [
+    { id: 'general', label: 'General & MOTD', description: 'Server identity, gameplay mode, difficulty, and player cap.' },
+    { id: 'world', label: 'World & Generation', description: 'World name, seed, generator type, and mob/spawn rules.' },
+    { id: 'security', label: 'Security & Access', description: 'Authentication, whitelist, command blocks, and OP levels.' },
+    { id: 'network', label: 'Network & Query', description: 'Ports, IP binding, RCON, Query, and packet compression.' },
+    { id: 'performance', label: 'Performance', description: 'View/simulation distance, tick watchdog, and chunk tuning.' },
+    { id: 'advanced', label: 'Resource Packs & Misc', description: 'Server resource packs, flight, and telemetry flags.' },
+];
+
+export const SERVER_PROPERTIES_SCHEMA: PropertyDefinition[] = [
+    // General & MOTD
+    {
+        key: 'motd',
+        label: 'Message of the Day (MOTD)',
+        description: 'Displayed below the server name in the multiplayer list. Supports § color codes.',
+        category: 'general',
+        type: 'motd',
+        defaultValue: 'A Minecraft Server',
+        placeholder: '\\u00a7bWelcome to McNerds Hosting!',
+    },
+    {
+        key: 'max-players',
+        label: 'Max Players',
+        description: 'Maximum number of concurrent players allowed to join.',
+        category: 'general',
+        type: 'number',
+        defaultValue: '20',
+        min: 0,
+        max: 2147483647,
+    },
+    {
+        key: 'gamemode',
+        label: 'Default Gamemode',
+        description: 'Game mode assigned to new players when joining.',
+        category: 'general',
+        type: 'select',
+        defaultValue: 'survival',
+        options: [
+            { value: 'survival', label: 'Survival' },
+            { value: 'creative', label: 'Creative' },
+            { value: 'adventure', label: 'Adventure' },
+            { value: 'spectator', label: 'Spectator' },
+        ],
+    },
+    {
+        key: 'difficulty',
+        label: 'Difficulty',
+        description: 'Controls mob damage, hunger drain, and hostile spawning.',
+        category: 'general',
+        type: 'select',
+        defaultValue: 'easy',
+        options: [
+            { value: 'peaceful', label: 'Peaceful' },
+            { value: 'easy', label: 'Easy' },
+            { value: 'normal', label: 'Normal' },
+            { value: 'hard', label: 'Hard' },
+        ],
+    },
+    {
+        key: 'hardcore',
+        label: 'Hardcore Mode',
+        description: 'Forces Hard difficulty and bans/spectates players upon death.',
+        category: 'general',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'pvp',
+        label: 'Enable PvP',
+        description: 'Allows players to damage each other.',
+        category: 'general',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'force-gamemode',
+        label: 'Force Default Gamemode',
+        description: 'Resets players to the default gamemode every time they join.',
+        category: 'general',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'player-idle-timeout',
+        label: 'Idle Kick Timeout (minutes)',
+        description: 'Kick AFK players after this many minutes (0 disables).',
+        category: 'general',
+        type: 'number',
+        defaultValue: '0',
+        min: 0,
+    },
+
+    // World & Generation
+    {
+        key: 'level-name',
+        label: 'World Folder Name',
+        description: 'Directory name of the primary world save.',
+        category: 'world',
+        type: 'text',
+        defaultValue: 'world',
+    },
+    {
+        key: 'level-seed',
+        label: 'World Seed',
+        description: 'Seed used when generating a new world (leave blank for random).',
+        category: 'world',
+        type: 'text',
+        defaultValue: '',
+    },
+    {
+        key: 'level-type',
+        label: 'Level Type',
+        description: 'World generator preset (e.g. minecraft:normal, minecraft:flat, minecraft:amplified).',
+        category: 'world',
+        type: 'select',
+        defaultValue: 'minecraft:normal',
+        options: [
+            { value: 'minecraft:normal', label: 'Normal (Default)' },
+            { value: 'minecraft:flat', label: 'Superflat' },
+            { value: 'minecraft:large_biomes', label: 'Large Biomes' },
+            { value: 'minecraft:amplified', label: 'Amplified' },
+            { value: 'minecraft:single_biome_surface', label: 'Single Biome' },
+        ],
+    },
+    {
+        key: 'generator-settings',
+        label: 'Generator Settings (JSON)',
+        description: 'Custom JSON settings passed to flat or custom world generators.',
+        category: 'world',
+        type: 'text',
+        defaultValue: '{}',
+    },
+    {
+        key: 'generate-structures',
+        label: 'Generate Structures',
+        description: 'Generate villages, temples, strongholds, and monuments.',
+        category: 'world',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'max-world-size',
+        label: 'Max World Radius',
+        description: 'World border radius in blocks (default 29999984).',
+        category: 'world',
+        type: 'number',
+        defaultValue: '29999984',
+        min: 1,
+        max: 29999984,
+    },
+    {
+        key: 'allow-nether',
+        label: 'Allow Nether',
+        description: 'Enable Nether portals and the Nether dimension.',
+        category: 'world',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'spawn-protection',
+        label: 'Spawn Protection Radius',
+        description: 'Radius around world spawn protected from non-OP players (0 disables).',
+        category: 'world',
+        type: 'number',
+        defaultValue: '16',
+        min: 0,
+    },
+    {
+        key: 'spawn-monsters',
+        label: 'Spawn Monsters',
+        description: 'Allow hostile mobs to spawn naturally.',
+        category: 'world',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'spawn-animals',
+        label: 'Spawn Animals',
+        description: 'Allow passive animal mobs to spawn naturally.',
+        category: 'world',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'spawn-npcs',
+        label: 'Spawn Villagers (NPCs)',
+        description: 'Allow villagers and wandering traders to spawn.',
+        category: 'world',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+
+    // Security & Access
+    {
+        key: 'online-mode',
+        label: 'Online Mode (Mojang Auth)',
+        description: 'Verify player accounts with Mojang. Disable only behind a trusted proxy.',
+        category: 'security',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'white-list',
+        label: 'Enable Whitelist',
+        description: 'Only allow players listed in whitelist.json to join.',
+        category: 'security',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'enforce-whitelist',
+        label: 'Enforce Whitelist on Reload',
+        description: 'Kick online non-whitelisted players when the whitelist is reloaded.',
+        category: 'security',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'enforce-secure-profile',
+        label: 'Enforce Secure Chat Profile',
+        description: 'Require Mojang-signed chat keys for players to connect.',
+        category: 'security',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'prevent-proxy-connections',
+        label: 'Prevent Proxy / VPN Connections',
+        description: 'Reject connections whose ISP differs from Mojang auth servers.',
+        category: 'security',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'op-permission-level',
+        label: 'OP Permission Level',
+        description: 'Permission level granted to operators (1 = bypass spawn, 4 = all commands).',
+        category: 'security',
+        type: 'select',
+        defaultValue: '4',
+        options: [
+            { value: '1', label: '1 - Bypass Spawn Protection' },
+            { value: '2', label: '2 - Singleplayer Cheats & Command Blocks' },
+            { value: '3', label: '3 - Player Management (Kick/Ban/OP)' },
+            { value: '4', label: '4 - Full Server Control (/stop, /save)' },
+        ],
+    },
+    {
+        key: 'function-permission-level',
+        label: 'Function Permission Level',
+        description: 'Permission level used by datapack functions.',
+        category: 'security',
+        type: 'select',
+        defaultValue: '2',
+        options: [
+            { value: '1', label: '1 - Basic' },
+            { value: '2', label: '2 - Standard (Default)' },
+            { value: '3', label: '3 - Moderation' },
+            { value: '4', label: '4 - Full Admin' },
+        ],
+    },
+    {
+        key: 'enable-command-block',
+        label: 'Enable Command Blocks',
+        description: 'Allow command blocks to execute commands.',
+        category: 'security',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'hide-online-players',
+        label: 'Hide Online Players',
+        description: 'Hide the player sample list in server status pings.',
+        category: 'security',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'log-ips',
+        label: 'Log Player IP Addresses',
+        description: 'Include player IP addresses in server console/log files.',
+        category: 'security',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+
+    // Network & Query
+    {
+        key: 'server-port',
+        label: 'Server Port',
+        description: 'TCP/UDP port the server listens on (should match your Pterodactyl allocation).',
+        category: 'network',
+        type: 'number',
+        defaultValue: '25565',
+        min: 1,
+        max: 65535,
+    },
+    {
+        key: 'server-ip',
+        label: 'Server Bind IP',
+        description: 'Leave blank to bind to all assigned container interfaces.',
+        category: 'network',
+        type: 'text',
+        defaultValue: '',
+    },
+    {
+        key: 'enable-query',
+        label: 'Enable GameSpy4 Query',
+        description: 'Expose server info via UDP query protocol for server lists.',
+        category: 'network',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'query.port',
+        label: 'Query Port',
+        description: 'UDP port for GameSpy4 queries.',
+        category: 'network',
+        type: 'number',
+        defaultValue: '25565',
+        min: 1,
+        max: 65535,
+    },
+    {
+        key: 'enable-rcon',
+        label: 'Enable RCON',
+        description: 'Allow remote console access over TCP (requires strong password).',
+        category: 'network',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'rcon.port',
+        label: 'RCON Port',
+        description: 'TCP port for RCON connections.',
+        category: 'network',
+        type: 'number',
+        defaultValue: '25575',
+        min: 1,
+        max: 65535,
+    },
+    {
+        key: 'rcon.password',
+        label: 'RCON Password',
+        description: 'Password required to authenticate RCON clients.',
+        category: 'network',
+        type: 'password',
+        defaultValue: '',
+    },
+    {
+        key: 'broadcast-rcon-to-ops',
+        label: 'Broadcast RCON to OPs',
+        description: 'Send RCON command output to online operators.',
+        category: 'network',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'broadcast-console-to-ops',
+        label: 'Broadcast Console to OPs',
+        description: 'Send console command output to online operators.',
+        category: 'network',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'network-compression-threshold',
+        label: 'Packet Compression Threshold',
+        description: 'Compress packets larger than this byte size (-1 disables, 256 default).',
+        category: 'network',
+        type: 'number',
+        defaultValue: '256',
+        min: -1,
+    },
+    {
+        key: 'rate-limit',
+        label: 'Packet Rate Limit',
+        description: 'Max packets per second per player before kick (0 disables).',
+        category: 'network',
+        type: 'number',
+        defaultValue: '0',
+        min: 0,
+    },
+
+    // Performance & Simulation
+    {
+        key: 'view-distance',
+        label: 'View Distance (chunks)',
+        description: 'Chunk radius sent to clients (3–32). Lower values save bandwidth & RAM.',
+        category: 'performance',
+        type: 'number',
+        defaultValue: '10',
+        min: 3,
+        max: 32,
+    },
+    {
+        key: 'simulation-distance',
+        label: 'Simulation Distance (chunks)',
+        description: 'Chunk radius where entities and redstone tick (3–32).',
+        category: 'performance',
+        type: 'number',
+        defaultValue: '10',
+        min: 3,
+        max: 32,
+    },
+    {
+        key: 'max-tick-time',
+        label: 'Watchdog Max Tick Time (ms)',
+        description: 'Force-stop server if a single tick exceeds this duration (-1 disables).',
+        category: 'performance',
+        type: 'number',
+        defaultValue: '60000',
+        min: -1,
+    },
+    {
+        key: 'entity-broadcast-range-percentage',
+        label: 'Entity Broadcast Range (%)',
+        description: 'Scale entity render distance (10–1000%).',
+        category: 'performance',
+        type: 'number',
+        defaultValue: '100',
+        min: 10,
+        max: 1000,
+    },
+    {
+        key: 'sync-chunk-writes',
+        label: 'Synchronous Chunk Writes',
+        description: 'Force synchronous disk writes for chunks (safer, slightly slower I/O).',
+        category: 'performance',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'use-native-transport',
+        label: 'Use Native Linux Transport',
+        description: 'Use epoll/kqueue packet optimization on Linux hosts.',
+        category: 'performance',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'region-file-compression',
+        label: 'Region File Compression',
+        description: 'Compression algorithm for world region files (Minecraft 1.20.5+).',
+        category: 'performance',
+        type: 'select',
+        defaultValue: 'deflate',
+        options: [
+            { value: 'deflate', label: 'Deflate (Default)' },
+            { value: 'lz4', label: 'LZ4 (Faster)' },
+            { value: 'none', label: 'None (Uncompressed)' },
+        ],
+    },
+    {
+        key: 'max-chained-neighbor-updates',
+        label: 'Max Chained Neighbor Updates',
+        description: 'Limit consecutive block neighbor updates before skipping (<0 disables).',
+        category: 'performance',
+        type: 'number',
+        defaultValue: '1000000',
+    },
+
+    // Resource Packs & Advanced
+    {
+        key: 'resource-pack',
+        label: 'Resource Pack URL',
+        description: 'Direct HTTPS download link for a custom server resource pack.',
+        category: 'advanced',
+        type: 'text',
+        defaultValue: '',
+        placeholder: 'https://example.com/pack.zip',
+    },
+    {
+        key: 'resource-pack-sha1',
+        label: 'Resource Pack SHA-1',
+        description: '40-character SHA-1 checksum used to verify and cache the pack.',
+        category: 'advanced',
+        type: 'text',
+        defaultValue: '',
+    },
+    {
+        key: 'resource-pack-prompt',
+        label: 'Resource Pack Prompt',
+        description: 'Optional custom message shown on the resource pack download screen.',
+        category: 'advanced',
+        type: 'text',
+        defaultValue: '',
+    },
+    {
+        key: 'require-resource-pack',
+        label: 'Require Resource Pack',
+        description: 'Disconnect players who decline the server resource pack.',
+        category: 'advanced',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'resource-pack-id',
+        label: 'Resource Pack UUID',
+        description: 'Optional UUID identifying the server resource pack.',
+        category: 'advanced',
+        type: 'text',
+        defaultValue: '',
+    },
+    {
+        key: 'allow-flight',
+        label: 'Allow Flight',
+        description: 'Allow survival flight (recommended true for Elytra/modpacks to avoid false kicks).',
+        category: 'advanced',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'accepts-transfers',
+        label: 'Accept Server Transfers',
+        description: 'Allow incoming player transfers from other servers (1.20.5+).',
+        category: 'advanced',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'enable-status',
+        label: 'Enable Status Ping',
+        description: 'Respond to multiplayer server list ping requests.',
+        category: 'advanced',
+        type: 'boolean',
+        defaultValue: 'true',
+    },
+    {
+        key: 'enable-jmx-monitoring',
+        label: 'Enable JMX Monitoring',
+        description: 'Expose tick time metrics via JMX MBean.',
+        category: 'advanced',
+        type: 'boolean',
+        defaultValue: 'false',
+    },
+    {
+        key: 'pause-when-empty-seconds',
+        label: 'Pause When Empty (seconds)',
+        description: 'Pause server ticking after this many seconds with zero players (1.21.2+).',
+        category: 'advanced',
+        type: 'number',
+        defaultValue: '60',
+        min: 0,
+    },
+    {
+        key: 'bug-report-link',
+        label: 'Bug Report URL',
+        description: 'Custom URL shown to players on disconnect/crash reports.',
+        category: 'advanced',
+        type: 'text',
+        defaultValue: '',
+    },
+];
+
+export const PROPERTY_SCHEMA_MAP: Record<string, PropertyDefinition> = Object.fromEntries(
+    SERVER_PROPERTIES_SCHEMA.map((item) => [item.key, item])
+);
+
+export const DEFAULT_PROPERTIES_MAP: Record<string, string> = Object.fromEntries(
+    SERVER_PROPERTIES_SCHEMA.map((item) => [item.key, item.defaultValue])
+);

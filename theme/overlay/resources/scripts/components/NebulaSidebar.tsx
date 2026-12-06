@@ -20,6 +20,7 @@ import {
     faTimes,
     faUser,
     faUsers,
+    faWrench,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { useStoreState } from 'easy-peasy';
@@ -42,6 +43,7 @@ const routeIconMap: Record<string, IconDefinition> = {
     '/': faTerminal,
     '/files': faFolderOpen,
     '/modvault': faCubes,
+    '/properties': faWrench,
     '/databases': faDatabase,
     '/schedules': faCalendarAlt,
     '/users': faUsers,

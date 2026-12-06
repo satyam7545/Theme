@@ -1,0 +1,175 @@
+export type PropertiesLine =
+    | { type: 'comment' | 'blank'; raw: string }
+    | { type: 'entry'; key: string; value: string; raw: string };
+
+export interface ParsedPropertiesDocument {
+    lines: PropertiesLine[];
+    values: Record<string, string>;
+    order: string[];
+}
+
+export function unescapePropertyValue(raw: string): string {
+    let out = '';
+    for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch !== '\\' || i + 1 >= raw.length) {
+            out += ch;
+            continue;
+        }
+        const next = raw[++i];
+        switch (next) {
+            case 'n':
+                out += '\n';
+                break;
+            case 'r':
+                out += '\r';
+                break;
+            case 't':
+                out += '\t';
+                break;
+            case '\\':
+                out += '\\';
+                break;
+            case ':':
+                out += ':';
+                break;
+            case '=':
+                out += '=';
+                break;
+            case 'u': {
+                const hex = raw.slice(i + 1, i + 5);
+                if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+                    out += String.fromCharCode(parseInt(hex, 16));
+                    i += 4;
+                } else {
+                    out += '\\u';
+                }
+                break;
+            }
+            default:
+                out += next;
+                break;
+        }
+    }
+    return out;
+}
+
+export function escapePropertyValue(value: string): string {
+    let out = '';
+    for (let i = 0; i < value.length; i++) {
+        const ch = value[i];
+        const code = value.charCodeAt(i);
+        if (ch === '\\') {
+            out += '\\\\';
+        } else if (ch === '\n') {
+            out += '\\n';
+        } else if (ch === '\r') {
+            out += '\\r';
+        } else if (ch === '\t') {
+            out += '\\t';
+        } else if (code > 0x7e) {
+            out += '\\u' + code.toString(16).padStart(4, '0');
+        } else {
+            out += ch;
+        }
+    }
+    return out;
+}
+
+function splitKeyAndValue(line: string): [string, string] | null {
+    for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '\\') {
+            i++;
+            continue;
+        }
+        if (ch === '=' || ch === ':') {
+            const key = line.slice(0, i).trim();
+            const val = line.slice(i + 1).replace(/^\s+/, '');
+            return key.length > 0 ? [key, val] : null;
+        }
+    }
+    return null;
+}
+
+export function parseProperties(raw: string): ParsedPropertiesDocument {
+    const rawLines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    const lines: PropertiesLine[] = [];
+    const values: Record<string, string> = {};
+    const order: string[] = [];
+
+    for (const line of rawLines) {
+        const trimmed = line.trim();
+        if (trimmed === '') {
+            lines.push({ type: 'blank', raw: line });
+            continue;
+        }
+        if (trimmed.startsWith('#') || trimmed.startsWith('!')) {
+            lines.push({ type: 'comment', raw: line });
+            continue;
+        }
+        const split = splitKeyAndValue(line);
+        if (!split) {
+            lines.push({ type: 'comment', raw: line });
+            continue;
+        }
+        const [key, rawVal] = split;
+        const decoded = unescapePropertyValue(rawVal);
+        if (!(key in values)) {
+            order.push(key);
+        }
+        values[key] = decoded;
+        lines.push({ type: 'entry', key, value: decoded, raw: line });
+    }
+
+    return { lines, values, order };
+}
+
+export function serializeProperties(
+    doc: ParsedPropertiesDocument,
+    nextValues: Record<string, string>,
+    removedKeys: Set<string> = new Set()
+): string {
+    const written = new Set<string>();
+    const outLines: string[] = [];
+
+    for (const line of doc.lines) {
+        if (line.type !== 'entry') {
+            outLines.push(line.raw);
+            continue;
+        }
+        if (removedKeys.has(line.key) || !(line.key in nextValues)) {
+            continue;
+        }
+        if (written.has(line.key)) {
+            continue;
+        }
+        written.add(line.key);
+        const val = nextValues[line.key];
+        if (val === line.value) {
+            outLines.push(line.raw);
+        } else {
+            outLines.push(`${line.key}=${escapePropertyValue(val)}`);
+        }
+    }
+
+    for (const [key, val] of Object.entries(nextValues)) {
+        if (!written.has(key) && !removedKeys.has(key)) {
+            outLines.push(`${key}=${escapePropertyValue(val)}`);
+        }
+    }
+
+    while (outLines.length > 0 && outLines[outLines.length - 1] === '') {
+        outLines.pop();
+    }
+
+    return outLines.join('\n') + '\n';
+}
+
+export function buildDefaultProperties(defaults: Record<string, string>): string {
+    const lines = ['#Minecraft server properties', `#Generated by ModVault Visual Editor`];
+    for (const [key, val] of Object.entries(defaults)) {
+        lines.push(`${key}=${escapePropertyValue(val)}`);
+    }
+    return lines.join('\n') + '\n';
+}

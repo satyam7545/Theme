@@ -6,4 +6,8 @@ const http = {
     delete: vi.fn(),
 };
 
+export function httpErrorToHuman(error: any): string {
+    return error?.message || 'An unexpected error occurred.';
+}
+
 export default http;

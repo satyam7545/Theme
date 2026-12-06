@@ -145,6 +145,54 @@ require base_path('routes/modvault-admin.php');"
             component: ModVaultContainer,
         },"
 
+  inject_php "before" \
+    "$PANEL_PATH/resources/scripts/routers/routes.ts" \
+    "ServerPropertiesContainer" \
+    "import React" \
+    "import ServerPropertiesContainer from '@/components/server/properties/ServerPropertiesContainer';"
+
+  inject_php "before" \
+    "$PANEL_PATH/resources/scripts/routers/routes.ts" \
+    "path: '/properties'" \
+    "        {
+            path: '/databases'," \
+    "        {
+            path: '/properties',
+            permission: 'file.read-content',
+            name: 'Server Properties',
+            component: ServerPropertiesContainer,
+        },"
+
+  inject_php "before" \
+    "$PANEL_PATH/resources/scripts/components/server/files/FileEditContainer.tsx" \
+    "Open Visual Editor" \
+    "{hash.replace(/^#/, '').endsWith('.pteroignore') && (" \
+    "            {action === 'edit' && filePath.endsWith('/server.properties') && (
+                <div
+                    className={'mb-4 p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3'}
+                    style={{
+                        backgroundColor: 'rgba(22, 19, 44, 0.78)',
+                        borderColor: 'rgba(34, 211, 238, 0.45)',
+                    }}
+                >
+                    <p className={'text-neutral-200 text-sm m-0'}>
+                        Prefer toggles, dropdowns, and a live MOTD preview? Open this file in the{' '}
+                        <code className={'font-mono text-cyan-300'}>server.properties</code> Visual Editor.
+                    </p>
+                    <button
+                        type={'button'}
+                        onClick={() => history.push(\`/server/\${id}/properties\`)}
+                        className={'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white border'}
+                        style={{
+                            background: 'linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)',
+                            borderColor: 'rgba(167, 139, 250, 0.45)',
+                        }}
+                    >
+                        Open Visual Editor
+                    </button>
+                </div>
+            )}"
+
   echo "==> Running database migrations"
   (cd "$PANEL_PATH" && php artisan migrate --force)
 fi

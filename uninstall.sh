@@ -52,6 +52,8 @@ rm -rf \
   "$PANEL_PATH/resources/views/admin/modvault" \
   "$PANEL_PATH/resources/scripts/api/server/modvault" \
   "$PANEL_PATH/resources/scripts/components/server/modvault" \
+  "$PANEL_PATH/resources/scripts/api/server/properties" \
+  "$PANEL_PATH/resources/scripts/components/server/properties" \
   "$PANEL_PATH/resources/scripts/assets/nebula-theme.css" \
   "$PANEL_PATH/resources/scripts/components/NebulaSidebar.tsx" \
   "$PANEL_PATH/public/themes/pterodactyl/css/nebula-admin.css" \
