@@ -6,8 +6,12 @@ use Pterodactyl\Http\Controllers\Api\Client\Servers\ModVaultController;
 Route::prefix('/modvault')->group(function () {
     Route::get('/environment', [ModVaultController::class, 'environment']);
     Route::get('/search', [ModVaultController::class, 'search']);
-    Route::get('/projects/{provider}/{projectId}/versions', [ModVaultController::class, 'versions'])->where('projectId', '.*');
-    Route::get('/projects/{provider}/{projectId}', [ModVaultController::class, 'project'])->where('projectId', '.*');
+    Route::get('/projects/{provider}/{projectId}/versions', [ModVaultController::class, 'versions'])
+        ->whereIn('provider', ['modrinth', 'hangar', 'spiget'])
+        ->where('projectId', '.*');
+    Route::get('/projects/{provider}/{projectId}', [ModVaultController::class, 'project'])
+        ->whereIn('provider', ['modrinth', 'hangar', 'spiget'])
+        ->where('projectId', '.*');
     Route::post('/resolve-dependencies', [ModVaultController::class, 'resolveDependencies']);
     Route::post('/install', [ModVaultController::class, 'install']);
 

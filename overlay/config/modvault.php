@@ -7,6 +7,22 @@ return [
 
     'max_modpack_size_mb' => (int) env('MODVAULT_MAX_MODPACK_MB', 250),
 
+    'max_addon_size_mb' => (int) env('MODVAULT_MAX_ADDON_MB', 150),
+
+    'allowed_download_hosts' => [
+        'cdn.modrinth.com',
+        'hangar.papermc.io',
+        'hangarcdn.papermc.io',
+        'api.spiget.org',
+        'www.spigotmc.org',
+        'spigotmc.org',
+        'github.com',
+        'objects.githubusercontent.com',
+        'release-assets.githubusercontent.com',
+        'mediafilez.forgecdn.net',
+        'edge.forgecdn.net',
+    ],
+
     'providers' => [
         'modrinth' => [
             'enabled' => true,

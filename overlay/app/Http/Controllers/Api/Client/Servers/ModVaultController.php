@@ -2,6 +2,7 @@
 
 namespace Pterodactyl\Http\Controllers\Api\Client\Servers;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -9,6 +10,7 @@ use Illuminate\Support\Str;
 use Pterodactyl\Http\Controllers\Api\Client\ClientApiController;
 use Pterodactyl\Jobs\ModVault\InstallModpackJob;
 use Pterodactyl\Models\ModVault\InstalledAddon;
+use Pterodactyl\Models\Permission;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Services\ModVault\DependencyResolverService;
 use Pterodactyl\Services\ModVault\InstalledScannerService;
@@ -30,8 +32,10 @@ class ModVaultController extends ClientApiController
         parent::__construct();
     }
 
-    public function environment(Server $server): JsonResponse
+    public function environment(Request $request, Server $server): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_READ);
+
         return response()->json([
             'environment' => $this->detector->detect($server),
             'enabled_providers' => $this->providers->enabledKeys(),
@@ -40,6 +44,7 @@ class ModVaultController extends ClientApiController
 
     public function search(Request $request, Server $server): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_READ);
         $validated = $request->validate([
             'q' => 'nullable|string|max:120',
             'provider' => 'nullable|string|in:modrinth,hangar,spiget',
@@ -68,8 +73,9 @@ class ModVaultController extends ClientApiController
         return response()->json($results);
     }
 
-    public function project(Server $server, string $provider, string $projectId): JsonResponse
+    public function project(Request $request, Server $server, string $provider, string $projectId): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_READ);
         $client = $this->providers->get($provider);
 
         return response()->json([
@@ -79,6 +85,7 @@ class ModVaultController extends ClientApiController
 
     public function versions(Request $request, Server $server, string $provider, string $projectId): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_READ);
         $client = $this->providers->get($provider);
         $loader = $request->query('loader');
         $mcVersion = $request->query('mc_version');
@@ -90,6 +97,7 @@ class ModVaultController extends ClientApiController
 
     public function resolveDependencies(Request $request, Server $server): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_READ);
         $validated = $request->validate([
             'provider' => 'required|string|in:modrinth,hangar,spiget',
             'project_id' => 'required|string|max:128',
@@ -112,6 +120,7 @@ class ModVaultController extends ClientApiController
 
     public function install(Request $request, Server $server): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_CREATE);
         $validated = $request->validate([
             'provider' => 'required|string|in:modrinth,hangar,spiget',
             'project_id' => 'required|string|max:128',
@@ -187,6 +196,7 @@ class ModVaultController extends ClientApiController
 
     public function installed(Request $request, Server $server): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_READ);
         $addons = InstalledAddon::query()
             ->where('server_id', $server->id)
             ->orderBy('name')
@@ -199,8 +209,12 @@ class ModVaultController extends ClientApiController
 
     public function scan(Request $request, Server $server): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_CREATE);
+        $validated = $request->validate([
+            'directory' => 'nullable|string|in:/plugins,/mods,/datapacks',
+        ]);
         $env = $this->detector->detect($server);
-        $dir = $request->input('directory', $env['target_directory']);
+        $dir = $validated['directory'] ?? $env['target_directory'];
         $summary = $this->scanner->scan($server, $dir, $request->user()?->id);
 
         $addons = InstalledAddon::query()
@@ -216,6 +230,7 @@ class ModVaultController extends ClientApiController
 
     public function checkUpdates(Request $request, Server $server): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_READ);
         $env = $this->detector->detect($server);
         $loader = $request->input('loader', $env['loader']);
         $mcVersion = $request->input('mc_version', $env['mc_version']);
@@ -245,6 +260,7 @@ class ModVaultController extends ClientApiController
 
     public function updateAddon(Request $request, Server $server, int $addonId): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_UPDATE);
         $addon = InstalledAddon::query()->where('server_id', $server->id)->findOrFail($addonId);
         abort_if($addon->provider === 'manual' || !$addon->external_id, 422, 'Manual uploads cannot be updated automatically.');
 
@@ -296,8 +312,9 @@ class ModVaultController extends ClientApiController
         return response()->json(['addon' => $addon->fresh()->toFrontendArray()]);
     }
 
-    public function toggle(Server $server, int $addonId): JsonResponse
+    public function toggle(Request $request, Server $server, int $addonId): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_UPDATE);
         $addon = InstalledAddon::query()->where('server_id', $server->id)->findOrFail($addonId);
 
         $currentPath = $addon->file_path;
@@ -321,8 +338,9 @@ class ModVaultController extends ClientApiController
         return response()->json(['addon' => $addon->fresh()->toFrontendArray()]);
     }
 
-    public function destroy(Server $server, int $addonId): JsonResponse
+    public function destroy(Request $request, Server $server, int $addonId): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_DELETE);
         $addon = InstalledAddon::query()->where('server_id', $server->id)->findOrFail($addonId);
 
         try {
@@ -338,6 +356,7 @@ class ModVaultController extends ClientApiController
 
     public function installModpack(Request $request, Server $server): JsonResponse
     {
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_CREATE);
         $validated = $request->validate([
             'clean_install' => 'boolean',
             'provider' => 'nullable|string|in:modrinth',
@@ -361,7 +380,7 @@ class ModVaultController extends ClientApiController
             return response()->json(['message' => 'Provide either a modpack archive file or a Modrinth version_id.'], 422);
         }
 
-        $this->modpacks->updateProgress($jobId, 'queued', 0, 'Queued modpack installation...');
+        $this->modpacks->updateProgress($server->id, $jobId, 'queued', 0, 'Queued modpack installation...');
 
         InstallModpackJob::dispatch(
             $server->id,
@@ -374,14 +393,27 @@ class ModVaultController extends ClientApiController
         return response()->json(['job_id' => $jobId], 202);
     }
 
-    public function modpackJobStatus(Server $server, string $jobId): JsonResponse
+    public function modpackJobStatus(Request $request, Server $server, string $jobId): JsonResponse
     {
-        $status = Cache::get("modvault:modpack_job:{$jobId}");
+        $this->requirePermission($request, $server, Permission::ACTION_FILE_READ);
+        if (!Str::isUuid($jobId)) {
+            return response()->json(['message' => 'Invalid modpack job identifier.'], 400);
+        }
+
+        $status = Cache::get("modvault:modpack_job:{$server->id}:{$jobId}");
         if (!$status) {
             return response()->json(['message' => 'Modpack job not found or expired.'], 404);
         }
 
         return response()->json($status);
+    }
+
+    private function requirePermission(Request $request, Server $server, string $permission): void
+    {
+        $user = $request->user();
+        if (!$user || !$user->can($permission, $server)) {
+            throw new AuthorizationException('You do not have permission to perform this ModVault action.');
+        }
     }
 
     private function installSingleVersion(

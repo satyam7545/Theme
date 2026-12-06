@@ -41,7 +41,7 @@ class InstallModpackJob implements ShouldQueue
                 $this->userId
             );
         } catch (\Throwable $e) {
-            $installer->updateProgress($this->jobId, 'failed', 0, $e->getMessage());
+            $installer->updateProgress($this->serverId, $this->jobId, 'failed', 0, $e->getMessage());
         } finally {
             if (is_file($this->archivePath)) {
                 @unlink($this->archivePath);

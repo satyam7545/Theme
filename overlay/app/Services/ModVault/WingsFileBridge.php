@@ -2,6 +2,7 @@
 
 namespace Pterodactyl\Services\ModVault;
 
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
@@ -29,20 +30,21 @@ class WingsFileBridge
         ?string $expectedSha1 = null,
         ?string $expectedSha512 = null
     ): array {
-        $this->assertSafeUrl($url);
         $safeFilename = $this->sanitizeFilename($filename);
         $cleanDir = '/' . trim($directory, '/');
         $targetPath = "{$cleanDir}/{$safeFilename}";
+        $maxBytes = ((int) config('modvault.max_addon_size_mb', 150)) * 1024 * 1024;
 
-        $response = Http::timeout(120)
-            ->withHeaders(['User-Agent' => config('modvault.user_agent', 'ModVault-Pterodactyl/1.0.0')])
-            ->get($url);
-
+        $response = $this->safeGet($url, 120);
         if ($response->failed()) {
             throw new RuntimeException("Failed to download {$safeFilename} (HTTP {$response->status()}).");
         }
 
         $bytes = $response->body();
+        if (strlen($bytes) > $maxBytes) {
+            throw new RuntimeException("Downloaded file {$safeFilename} exceeds the configured size limit.");
+        }
+
         $sha1 = sha1($bytes);
         $sha512 = hash('sha512', $bytes);
 
@@ -61,6 +63,31 @@ class WingsFileBridge
             'sha512' => $sha512,
             'size' => strlen($bytes),
         ];
+    }
+
+    public function safeGet(string $url, int $timeoutSeconds = 120): Response
+    {
+        $current = $url;
+        for ($hop = 0; $hop < 4; $hop++) {
+            $this->assertSafeUrl($current);
+            $response = Http::timeout($timeoutSeconds)
+                ->withOptions(['allow_redirects' => false])
+                ->withHeaders(['User-Agent' => config('modvault.user_agent', 'ModVault-Pterodactyl/1.0.0')])
+                ->get($current);
+
+            if ($response->status() >= 300 && $response->status() < 400) {
+                $location = $response->header('Location');
+                if (!$location) {
+                    throw new RuntimeException('Redirect response missing Location header.');
+                }
+                $current = $location;
+                continue;
+            }
+
+            return $response;
+        }
+
+        throw new RuntimeException('Exceeded maximum safe redirect hops.');
     }
 
     public function putBytes(Server $server, string $targetPath, string $bytes): void
@@ -104,18 +131,22 @@ class WingsFileBridge
 
     public function ensureDirectory(Server $server, string $directory): void
     {
-        $clean = '/' . trim($directory, '/');
-        if ($clean === '/') {
+        $clean = trim(str_replace('\\', '/', $directory), '/');
+        if ($clean === '' || $clean === '.') {
             return;
         }
 
-        $parent = dirname($clean);
-        $name = basename($clean);
+        $segments = array_values(array_filter(explode('/', $clean), fn (string $s) => $s !== '' && $s !== '.' && $s !== '..'));
+        $current = '';
 
-        try {
-            $this->fileRepository->setServer($server)->createDirectory($name, $parent === '.' ? '/' : $parent);
-        } catch (\Throwable) {
-            // Directory already exists on Wings.
+        foreach ($segments as $segment) {
+            $parent = $current === '' ? '/' : $current;
+            try {
+                $this->fileRepository->setServer($server)->createDirectory($segment, $parent);
+            } catch (\Throwable) {
+                // Directory already exists on Wings.
+            }
+            $current = $parent === '/' ? "/{$segment}" : "{$parent}/{$segment}";
         }
     }
 
@@ -131,11 +162,43 @@ class WingsFileBridge
         return $clean;
     }
 
-    private function assertSafeUrl(string $url): void
+    public function assertSafeUrl(string $url): void
     {
         $parsed = parse_url($url);
-        if (!$parsed || ($parsed['scheme'] ?? '') !== 'https') {
+        if (!$parsed || strtolower((string) ($parsed['scheme'] ?? '')) !== 'https') {
             throw new RuntimeException('Refused non-HTTPS download URL.');
+        }
+
+        if (isset($parsed['user']) || isset($parsed['pass'])) {
+            throw new RuntimeException('Refused download URL containing embedded credentials.');
+        }
+
+        $host = strtolower((string) ($parsed['host'] ?? ''));
+        if ($host === '' || $host === 'localhost') {
+            throw new RuntimeException('Refused invalid or local download host.');
+        }
+
+        $allowedHosts = config('modvault.allowed_download_hosts', []);
+        if (!empty($allowedHosts) && !in_array($host, $allowedHosts, true)) {
+            throw new RuntimeException("Refused untrusted download host: {$host}.");
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            if (!filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                throw new RuntimeException('Refused private or reserved IP download target.');
+            }
+            return;
+        }
+
+        $ips = @gethostbynamel($host);
+        if ($ips === false || empty($ips)) {
+            throw new RuntimeException("Unable to resolve download host: {$host}.");
+        }
+
+        foreach ($ips as $ip) {
+            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                throw new RuntimeException('Refused download host resolving to private or reserved IP.');
+            }
         }
     }
 }

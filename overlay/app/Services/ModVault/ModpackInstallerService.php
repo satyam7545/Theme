@@ -3,7 +3,6 @@
 namespace Pterodactyl\Services\ModVault;
 
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Pterodactyl\Models\ModVault\InstalledAddon;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Services\ModVault\Providers\ModrinthProvider;
@@ -15,6 +14,10 @@ use ZipArchive;
  */
 class ModpackInstallerService
 {
+    private const MAX_OVERRIDE_FILES = 1500;
+    private const MAX_SINGLE_FILE_BYTES = 52428800; // 50 MiB
+    private const MAX_TOTAL_OVERRIDE_BYTES = 262144000; // 250 MiB
+
     public function __construct(
         private WingsFileBridge $wings,
         private ModrinthProvider $modrinth
@@ -30,7 +33,7 @@ class ModpackInstallerService
     ): void {
         $zip = new ZipArchive();
         if ($zip->open($archivePath) !== true) {
-            $this->updateProgress($jobId, 'failed', 0, 'Unable to open modpack archive.');
+            $this->updateProgress($server->id, $jobId, 'failed', 0, 'Unable to open modpack archive.');
             throw new RuntimeException('Unable to open modpack archive.');
         }
 
@@ -50,9 +53,9 @@ class ModpackInstallerService
         }
     }
 
-    public function updateProgress(string $jobId, string $status, int $percent, string $message, array $warnings = []): void
+    public function updateProgress(int $serverId, string $jobId, string $status, int $percent, string $message, array $warnings = []): void
     {
-        Cache::put("modvault:modpack_job:{$jobId}", [
+        Cache::put("modvault:modpack_job:{$serverId}:{$jobId}", [
             'job_id' => $jobId,
             'status' => $status, // queued | running | completed | failed
             'percent' => min(max($percent, 0), 100),
@@ -76,7 +79,7 @@ class ModpackInstallerService
         $warnings = [];
 
         if ($cleanInstall) {
-            $this->updateProgress($jobId, 'running', 5, 'Backing up existing /mods directory before clean install...');
+            $this->updateProgress($server->id, $jobId, 'running', 5, 'Backing up existing /mods directory before clean install...');
             $this->backupDirectory($server, '/mods');
         }
 
@@ -87,17 +90,17 @@ class ModpackInstallerService
                 continue;
             }
 
-            $relPath = '/' . ltrim((string) ($entry['path'] ?? ''), '/');
+            $relPath = $this->normalizeRelativePath((string) ($entry['path'] ?? ''));
             $downloads = $entry['downloads'] ?? [];
             $url = $downloads[0] ?? null;
 
-            if (!$url || str_contains($relPath, '..')) {
-                $warnings[] = "Skipped invalid modpack entry: {$relPath}";
+            if (!$url || !$relPath) {
+                $warnings[] = 'Skipped invalid modpack entry path or URL.';
                 continue;
             }
 
             $pct = 10 + (int) round((($idx + 1) / $total) * 70);
-            $this->updateProgress($jobId, 'running', $pct, 'Downloading ' . basename($relPath), $warnings);
+            $this->updateProgress($server->id, $jobId, 'running', $pct, 'Downloading ' . basename($relPath), $warnings);
 
             $result = $this->wings->downloadAndPut(
                 $server,
@@ -127,7 +130,7 @@ class ModpackInstallerService
         }
 
         $this->extractOverrides($server, $zip, ['overrides/', 'server-overrides/'], $jobId, $warnings);
-        $this->updateProgress($jobId, 'completed', 100, "{$packName} installed.", $warnings);
+        $this->updateProgress($server->id, $jobId, 'completed', 100, "{$packName} installed.", $warnings);
     }
 
     private function installCurseForge(
@@ -142,7 +145,7 @@ class ModpackInstallerService
         $warnings = [];
 
         if ($cleanInstall) {
-            $this->updateProgress($jobId, 'running', 5, 'Backing up existing /mods directory before clean install...');
+            $this->updateProgress($server->id, $jobId, 'running', 5, 'Backing up existing /mods directory before clean install...');
             $this->backupDirectory($server, '/mods');
         }
 
@@ -154,12 +157,15 @@ class ModpackInstallerService
             $warnings[] = count($cfFiles) . ' CurseForge mod references require a CurseForge API key in Admin settings or manual upload into /mods.';
         }
 
-        $this->updateProgress($jobId, 'completed', 100, "{$packName} overrides extracted.", $warnings);
+        $this->updateProgress($server->id, $jobId, 'completed', 100, "{$packName} overrides extracted.", $warnings);
     }
 
     private function extractOverrides(Server $server, ZipArchive $zip, array $prefixes, string $jobId, array &$warnings): void
     {
-        $this->updateProgress($jobId, 'running', 85, 'Extracting configuration overrides...', $warnings);
+        $this->updateProgress($server->id, $jobId, 'running', 85, 'Extracting configuration overrides...', $warnings);
+
+        $extractedCount = 0;
+        $totalBytes = 0;
 
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = $zip->getNameIndex($i);
@@ -167,20 +173,74 @@ class ModpackInstallerService
                 continue;
             }
 
-            foreach ($prefixes as $prefix) {
-                if (str_starts_with($name, $prefix)) {
-                    $rel = '/' . ltrim(substr($name, strlen($prefix)), '/');
-                    if (str_contains($rel, '..')) {
-                        continue;
-                    }
-                    $bytes = $zip->getFromIndex($i);
-                    if ($bytes !== false) {
-                        $this->wings->putBytes($server, $rel, $bytes);
-                    }
-                    break;
+            $stat = $zip->statIndex($i);
+            if ($stat) {
+                $mode = (($stat['external_attributes'] ?? 0) >> 16) & 0xF000;
+                if ($mode === 0xA000) {
+                    $warnings[] = 'Skipped symlink entry in modpack archive.';
+                    continue;
+                }
+                if (($stat['size'] ?? 0) > self::MAX_SINGLE_FILE_BYTES) {
+                    $warnings[] = 'Skipped oversized override file: ' . basename($name);
+                    continue;
                 }
             }
+
+            foreach ($prefixes as $prefix) {
+                if (!str_starts_with($name, $prefix)) {
+                    continue;
+                }
+
+                $rel = $this->normalizeRelativePath(substr($name, strlen($prefix)));
+                if (!$rel) {
+                    $warnings[] = 'Skipped unsafe override path.';
+                    break;
+                }
+
+                if ($extractedCount >= self::MAX_OVERRIDE_FILES) {
+                    $warnings[] = 'Override file count limit reached; remaining overrides skipped.';
+                    return;
+                }
+
+                $bytes = $zip->getFromIndex($i);
+                if ($bytes !== false) {
+                    $len = strlen($bytes);
+                    if ($len > self::MAX_SINGLE_FILE_BYTES || ($totalBytes + $len) > self::MAX_TOTAL_OVERRIDE_BYTES) {
+                        $warnings[] = 'Override extraction byte budget exceeded; remaining overrides skipped.';
+                        return;
+                    }
+                    $totalBytes += $len;
+                    $extractedCount++;
+                    $this->wings->putBytes($server, $rel, $bytes);
+                }
+                break;
+            }
         }
+    }
+
+    private function normalizeRelativePath(string $rawPath): ?string
+    {
+        if (str_contains($rawPath, "\0") || str_contains($rawPath, '\\')) {
+            return null;
+        }
+
+        $segments = explode('/', ltrim($rawPath, '/'));
+        $clean = [];
+        foreach ($segments as $seg) {
+            if ($seg === '' || $seg === '.') {
+                continue;
+            }
+            if ($seg === '..') {
+                return null;
+            }
+            $clean[] = $seg;
+        }
+
+        if (empty($clean)) {
+            return null;
+        }
+
+        return '/' . implode('/', $clean);
     }
 
     private function backupDirectory(Server $server, string $directory): void
@@ -211,9 +271,7 @@ class ModpackInstallerService
     public function downloadArchiveToTemp(string $url): string
     {
         $maxBytes = ((int) config('modvault.max_modpack_size_mb', 250)) * 1024 * 1024;
-        $response = Http::timeout(180)
-            ->withHeaders(['User-Agent' => config('modvault.user_agent', 'ModVault-Pterodactyl/1.0.0')])
-            ->get($url);
+        $response = $this->wings->safeGet($url, 180);
 
         if ($response->failed()) {
             throw new RuntimeException("Failed to download modpack archive (HTTP {$response->status()}).");
