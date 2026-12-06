@@ -31,6 +31,39 @@ body {
     min-height: 100vh;
 }
 
+/* Browser surfaces: selection, caret, underline offset, tabular numerals */
+::selection {
+    background: rgba(124, 58, 237, 0.48);
+    color: #ffffff;
+}
+
+input,
+textarea {
+    caret-color: var(--nebula-cyan);
+}
+
+a {
+    text-underline-offset: 3px;
+}
+
+table,
+code,
+pre,
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Ensure muted labels stay >= 4.5:1 contrast on cosmic dark surfaces */
+body .text-neutral-500,
+body .text-gray-500 {
+    color: #94a3b8;
+}
+
+body a.text-neutral-500:hover,
+body a.text-gray-500:hover {
+    color: var(--nebula-cyan) !important;
+}
+
 /* Sleek thin scrollbars everywhere (including sidebar & portals) */
 * {
     scrollbar-width: thin;
@@ -191,6 +224,26 @@ body button[class*='bg-cyan']:hover:not(:disabled),
 body button[class*='bg-blue-6']:hover:not(:disabled),
 body a[class*='bg-primary']:hover {
     background-image: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%) !important;
+}
+
+/* AllocationRow primary badge & any !bg-blue-600 overrides */
+body .\!bg-blue-600 {
+    background-image: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%) !important;
+    border: 1px solid rgba(167, 139, 250, 0.4) !important;
+}
+
+/* Legacy Modal portal container (SearchModal, FileNameModal, CreateDatabaseModal, etc.) */
+#modal-portal [class*='bg-neutral-800'],
+#modal-portal .bg-neutral-800 {
+    background-color: rgba(16, 13, 34, 0.94) !important;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(167, 139, 250, 0.26) !important;
+    border-radius: 16px !important;
+    box-shadow:
+        0 28px 64px -20px rgba(0, 0, 0, 0.88),
+        0 0 40px -16px rgba(124, 58, 237, 0.45) !important;
+    overflow-y: auto !important;
 }
 
 /* CodeMirror editor frame */
