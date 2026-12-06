@@ -198,14 +198,14 @@ require base_path('routes/modvault-admin.php');"
 fi
 
 if [[ "$INSTALL_THEME" -eq 1 ]]; then
-  echo "==> Installing Nebula Aurora theme overlay"
+  echo "==> Installing McNerds Aurora theme overlay"
   cp -r "$SCRIPT_DIR/theme/overlay/." "$PANEL_PATH/"
 
   inject_php "after" \
     "$PANEL_PATH/resources/views/layouts/admin.blade.php" \
-    "nebula-admin.css" \
+    "aurora-admin.css" \
     "{!! Theme::css('css/pterodactyl.css?t={cache-version}') !!}" \
-    '            <link rel="stylesheet" href="/themes/pterodactyl/css/nebula-admin.css">'
+    '            <link rel="stylesheet" href="/themes/pterodactyl/css/aurora-admin.css">'
 fi
 
 echo "==> Clearing Laravel caches"

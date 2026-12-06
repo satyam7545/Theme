@@ -1,7 +1,7 @@
 import TransferListener from '@/components/server/TransferListener';
 import React, { useEffect, useState } from 'react';
 import { Route, Switch, useRouteMatch } from 'react-router-dom';
-import NebulaSidebar from '@/components/NebulaSidebar';
+import AuroraSidebar from '@/components/AuroraSidebar';
 import TransitionRouter from '@/TransitionRouter';
 import WebsocketHandler from '@/components/server/WebsocketHandler';
 import { ServerContext } from '@/state/server';
@@ -60,13 +60,13 @@ export default () => {
 
     return (
         <React.Fragment key={'server-router'}>
-            <NebulaSidebar
+            <AuroraSidebar
                 mode={'server'}
                 serverName={serverName}
                 serverId={serverId ? String(serverId) : undefined}
                 to={to}
             />
-            <main className={'nebula-main'}>
+            <main className={'Aurora-main'}>
                 {!uuid || !id ? (
                     error ? (
                         <ServerError message={error} />

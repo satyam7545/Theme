@@ -29,7 +29,7 @@ if [[ ! -f "$PANEL_PATH/artisan" ]]; then
   exit 1
 fi
 
-BACKUP_DIR="$PANEL_PATH/.nebula-theme-backups/$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="$PANEL_PATH/.aurora-theme-backups/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
 
 echo "Backing up modified core files to $BACKUP_DIR..."
@@ -48,18 +48,18 @@ do
   fi
 done
 
-echo "Copying Nebula theme overlay files..."
+echo "Copying Aurora theme overlay files..."
 cp -r "$THEME_ROOT/overlay/." "$PANEL_PATH/"
 
 ADMIN_LAYOUT="$PANEL_PATH/resources/views/layouts/admin.blade.php"
-if ! grep -q "nebula-admin.css" "$ADMIN_LAYOUT"; then
+if ! grep -q "aurora-admin.css" "$ADMIN_LAYOUT"; then
   python3 - "$ADMIN_LAYOUT" <<'PY'
 import sys
 path = sys.argv[1]
 content = open(path, "r", encoding="utf-8").read()
 anchor = "{!! Theme::css('css/pterodactyl.css?t={cache-version}') !!}"
 assert anchor in content, f"Anchor not found in {path}"
-inject = anchor + '\n            <link rel="stylesheet" href="/themes/pterodactyl/css/nebula-admin.css">'
+inject = anchor + '\n            <link rel="stylesheet" href="/themes/pterodactyl/css/aurora-admin.css">'
 open(path, "w", encoding="utf-8").write(content.replace(anchor, inject, 1))
 PY
 fi
@@ -73,13 +73,13 @@ fi
 
 OWNER=$(stat -c "%U:%G" "$PANEL_PATH/storage")
 chown -R "$OWNER" \
-  "$PANEL_PATH/resources/scripts/assets/nebula-theme.css" \
+  "$PANEL_PATH/resources/scripts/assets/aurora-theme.css" \
   "$PANEL_PATH/resources/scripts/assets/tailwind.css" \
-  "$PANEL_PATH/resources/scripts/components/NebulaSidebar.tsx" \
+  "$PANEL_PATH/resources/scripts/components/AuroraSidebar.tsx" \
   "$PANEL_PATH/resources/scripts/routers/DashboardRouter.tsx" \
   "$PANEL_PATH/resources/scripts/routers/ServerRouter.tsx" \
   "$PANEL_PATH/resources/scripts/routers/AuthenticationRouter.tsx" \
-  "$PANEL_PATH/public/themes/pterodactyl/css/nebula-admin.css" \
+  "$PANEL_PATH/public/themes/pterodactyl/css/aurora-admin.css" \
   "$PANEL_PATH/public/assets"
 
-echo "Nebula theme installation complete."
+echo "Aurora theme installation complete."

@@ -1,6 +1,6 @@
-# ModVault + Nebula Aurora Theme for Pterodactyl Panel v1.11+
+# ModVault + McNerds Aurora Theme for Pterodactyl Panel v1.11+
 
-A production-ready **Plugin & Mod Installer (ModVault)** and **Nebula-inspired Aurora Theme** for Pterodactyl Panel v1.11+.
+A production-ready **Plugin & Mod Installer (ModVault)** and **Aurora-inspired Aurora Theme** for Pterodactyl Panel v1.11+.
 
 ## Included
 
@@ -12,7 +12,7 @@ A production-ready **Plugin & Mod Installer (ModVault)** and **Nebula-inspired A
 - **Modpacks**: Installs Modrinth `.mrpack` and CurseForge `.zip` archives via queued jobs with an optional Clean Install backup.
 - **Admin Controls**: Enable or disable providers, set per-egg loader overrides, and clear provider caches under **Admin → ModVault**.
 
-### 2. Nebula Aurora Global Theme
+### 2. McNerds Aurora Global Theme
 - **Docked Floating Sidebar**: `248px` frosted-glass left sidebar on desktop and slide-in drawer on mobile.
 - **Cosmic Aurora Palette**: Deep `#090817` canvas with layered violet, cyan, and rose radial glows, unified across Client Dashboard, Server pages, File Manager, Auth/Login, ModVault, and AdminLTE (`/admin`).
 
@@ -31,7 +31,7 @@ sudo bash install.sh --path /var/www/pterodactyl
 ### Installer Options
 - `--path /var/www/pterodactyl` — Custom Pterodactyl directory.
 - `--modvault-only` — Install only the ModVault plugin & mod installer.
-- `--theme-only` — Install only the Nebula Aurora theme.
+- `--theme-only` — Install only the McNerds Aurora theme.
 - `--skip-build` — Skip `yarn build:production`.
 
 ### Uninstall & Rollback

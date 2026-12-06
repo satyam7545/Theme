@@ -13,7 +13,7 @@ export default () => {
     const { path } = useRouteMatch();
 
     return (
-        <div className={'nebula-auth-shell'}>
+        <div className={'Aurora-auth-shell'}>
             <Switch location={location}>
                 <Route path={`${path}/login`} component={LoginContainer} exact />
                 <Route path={`${path}/login/checkpoint`} component={LoginCheckpointContainer} />

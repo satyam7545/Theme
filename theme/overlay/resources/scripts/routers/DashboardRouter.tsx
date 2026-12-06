@@ -1,6 +1,6 @@
 import React from 'react';
 import { Route, Switch } from 'react-router-dom';
-import NebulaSidebar from '@/components/NebulaSidebar';
+import AuroraSidebar from '@/components/AuroraSidebar';
 import DashboardContainer from '@/components/dashboard/DashboardContainer';
 import { NotFound } from '@/components/elements/ScreenBlock';
 import TransitionRouter from '@/TransitionRouter';
@@ -13,8 +13,8 @@ export default () => {
 
     return (
         <>
-            <NebulaSidebar mode={'dashboard'} />
-            <main className={'nebula-main'}>
+            <AuroraSidebar mode={'dashboard'} />
+            <main className={'Aurora-main'}>
                 <TransitionRouter>
                     <React.Suspense fallback={<Spinner centered />}>
                         <Switch location={location}>

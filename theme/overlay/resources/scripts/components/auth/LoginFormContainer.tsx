@@ -35,7 +35,7 @@ export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => 
         {title && <h2 css={tw`text-3xl text-center text-gray-50 font-semibold py-4 tracking-tight`}>{title}</h2>}
         <FlashMessageRender css={tw`mb-3 px-1`} />
         <Form {...props} ref={ref}>
-            <div className={'nebula-auth-card'} css={tw`md:flex w-full p-6 md:pl-0 mx-1 items-center`}>
+            <div className={'Aurora-auth-card'} css={tw`md:flex w-full p-6 md:pl-0 mx-1 items-center`}>
                 <div css={tw`flex-none select-none mb-6 md:mb-0 self-center`}>
                     <img src={'/assets/svgs/pterodactyl.svg'} css={tw`block w-40 md:w-56 mx-auto opacity-95`} />
                 </div>

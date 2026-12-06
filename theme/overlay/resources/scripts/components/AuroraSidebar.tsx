@@ -54,7 +54,7 @@ const routeIconMap: Record<string, IconDefinition> = {
     '/activity': faClock,
 };
 
-export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to }) => {
+export const AuroraSidebar: React.FC<Props> = ({ mode, serverName, serverId, to }) => {
     const name = useStoreState((state: ApplicationStore) => state.settings.data!.name);
     const username = useStoreState((state: ApplicationStore) => state.user.data!.username);
     const rootAdmin = useStoreState((state: ApplicationStore) => state.user.data!.rootAdmin);
@@ -85,13 +85,13 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
             <SpinnerOverlay visible={isLoggingOut} />
 
             {/* Mobile top bar */}
-            <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 px-4 flex items-center justify-between nebula-sidebar border-x-0 border-t-0">
+            <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 px-4 flex items-center justify-between Aurora-sidebar border-x-0 border-t-0">
                 <div className="flex items-center gap-3 min-w-0">
                     <button
                         type="button"
                         aria-label="Open navigation"
                         onClick={() => setMobileOpen(true)}
-                        className="nebula-btn p-2 rounded-lg text-neutral-200 hover:bg-white/10"
+                        className="Aurora-btn p-2 rounded-lg text-neutral-200 hover:bg-white/10"
                     >
                         <FontAwesomeIcon icon={faBars} />
                     </button>
@@ -114,7 +114,7 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
             {/* Docked floating left sidebar */}
             <aside
                 aria-label="Primary navigation"
-                className={`fixed top-3 bottom-3 left-3 z-50 w-[248px] rounded-2xl nebula-sidebar flex flex-col justify-between p-3.5 transition-transform duration-200 lg:translate-x-0 ${
+                className={`fixed top-3 bottom-3 left-3 z-50 w-[248px] rounded-2xl Aurora-sidebar flex flex-col justify-between p-3.5 transition-transform duration-200 lg:translate-x-0 ${
                     mobileOpen ? 'translate-x-0' : '-translate-x-[280px]'
                 }`}
             >
@@ -131,7 +131,7 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
                             type="button"
                             aria-label="Close navigation"
                             onClick={closeMobile}
-                            className="lg:hidden nebula-btn p-1.5 rounded-lg text-neutral-400 hover:text-white"
+                            className="lg:hidden Aurora-btn p-1.5 rounded-lg text-neutral-400 hover:text-white"
                         >
                             <FontAwesomeIcon icon={faTimes} />
                         </button>
@@ -141,12 +141,12 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
                         <SearchContainer />
                     </div>
 
-                    <nav className="flex-1 overflow-y-auto nebula-scroll space-y-1 pr-1">
-                        <NavLink to="/" exact onClick={closeMobile} className="nebula-nav-link">
+                    <nav className="flex-1 overflow-y-auto Aurora-scroll space-y-1 pr-1">
+                        <NavLink to="/" exact onClick={closeMobile} className="Aurora-nav-link">
                             <FontAwesomeIcon icon={faLayerGroup} className="w-4 text-center" />
                             <span>Servers</span>
                         </NavLink>
-                        <NavLink to="/account" onClick={closeMobile} className="nebula-nav-link">
+                        <NavLink to="/account" onClick={closeMobile} className="Aurora-nav-link">
                             <FontAwesomeIcon icon={faUser} className="w-4 text-center" />
                             <span>Account</span>
                         </NavLink>
@@ -160,7 +160,7 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
                                         to={`/account/${path}`.replace('//', '/')}
                                         exact={exact}
                                         onClick={closeMobile}
-                                        className="nebula-nav-link pl-6 text-xs"
+                                        className="Aurora-nav-link pl-6 text-xs"
                                     >
                                         <span>{label}</span>
                                     </NavLink>
@@ -183,7 +183,7 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
                                                 to={to(route.path, true)}
                                                 exact={route.exact}
                                                 onClick={closeMobile}
-                                                className="nebula-nav-link"
+                                                className="Aurora-nav-link"
                                             >
                                                 <FontAwesomeIcon icon={icon} className="w-4 text-center" />
                                                 <span>{route.name}</span>
@@ -203,7 +203,7 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
                                         href={`/admin/servers/view/${serverId}`}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="nebula-nav-link"
+                                        className="Aurora-nav-link"
                                     >
                                         <FontAwesomeIcon icon={faExternalLinkAlt} className="w-4 text-center" />
                                         <span>Admin View</span>
@@ -216,7 +216,7 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
 
                 <div className="pt-3 mt-3 border-t border-white/10 space-y-1.5">
                     {rootAdmin && (
-                        <a href="/admin" rel="noreferrer" className="nebula-nav-link">
+                        <a href="/admin" rel="noreferrer" className="Aurora-nav-link">
                             <FontAwesomeIcon icon={faCogs} className="w-4 text-center" />
                             <span>Admin Panel</span>
                         </a>
@@ -233,7 +233,7 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
                             onClick={onTriggerLogout}
                             aria-label="Sign out"
                             title="Sign out"
-                            className="nebula-btn p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                            className="Aurora-btn p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faSignOutAlt} />
                         </button>
@@ -244,4 +244,4 @@ export const NebulaSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
     );
 };
 
-export default NebulaSidebar;
+export default AuroraSidebar;

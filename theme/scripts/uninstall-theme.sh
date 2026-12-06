@@ -16,16 +16,16 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-LATEST_BACKUP="$(ls -1dt "$PANEL_PATH/.nebula-theme-backups"/* 2>/dev/null | head -n1 || true)"
+LATEST_BACKUP="$(ls -1dt "$PANEL_PATH/.aurora-theme-backups"/* 2>/dev/null | head -n1 || true)"
 if [[ -n "$LATEST_BACKUP" ]]; then
   echo "Restoring core files from $LATEST_BACKUP..."
   cp -r "$LATEST_BACKUP/." "$PANEL_PATH/"
 fi
 
 rm -f \
-  "$PANEL_PATH/resources/scripts/assets/nebula-theme.css" \
-  "$PANEL_PATH/resources/scripts/components/NebulaSidebar.tsx" \
-  "$PANEL_PATH/public/themes/pterodactyl/css/nebula-admin.css"
+  "$PANEL_PATH/resources/scripts/assets/aurora-theme.css" \
+  "$PANEL_PATH/resources/scripts/components/AuroraSidebar.tsx" \
+  "$PANEL_PATH/public/themes/pterodactyl/css/aurora-admin.css"
 
 (cd "$PANEL_PATH" && php artisan view:clear && NODE_OPTIONS=--openssl-legacy-provider yarn build:production)
-echo "Nebula theme uninstalled."
+echo "Aurora theme uninstalled."

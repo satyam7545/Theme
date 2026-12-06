@@ -54,9 +54,9 @@ rm -rf \
   "$PANEL_PATH/resources/scripts/components/server/modvault" \
   "$PANEL_PATH/resources/scripts/api/server/properties" \
   "$PANEL_PATH/resources/scripts/components/server/properties" \
-  "$PANEL_PATH/resources/scripts/assets/nebula-theme.css" \
-  "$PANEL_PATH/resources/scripts/components/NebulaSidebar.tsx" \
-  "$PANEL_PATH/public/themes/pterodactyl/css/nebula-admin.css" \
+  "$PANEL_PATH/resources/scripts/assets/aurora-theme.css" \
+  "$PANEL_PATH/resources/scripts/components/AuroraSidebar.tsx" \
+  "$PANEL_PATH/public/themes/pterodactyl/css/aurora-admin.css" \
   "$PANEL_PATH/routes/modvault-client.php" \
   "$PANEL_PATH/routes/modvault-admin.php" \
   "$PANEL_PATH/config/modvault.php"
