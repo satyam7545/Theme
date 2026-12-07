@@ -61,6 +61,13 @@ CORE_FILES=(
   "resources/scripts/routers/ServerRouter.tsx"
   "resources/scripts/routers/AuthenticationRouter.tsx"
   "resources/scripts/assets/tailwind.css"
+  "resources/scripts/components/elements/CodemirrorEditor.tsx"
+  "resources/scripts/components/server/console/Console.tsx"
+  "resources/scripts/components/server/console/ServerConsoleContainer.tsx"
+  "resources/scripts/components/server/console/style.module.css"
+  "resources/scripts/components/server/files/FileEditContainer.tsx"
+  "resources/scripts/components/server/files/FileManagerBreadcrumbs.tsx"
+  "resources/scripts/components/server/files/FileObjectRow.tsx"
   "resources/scripts/components/server/files/style.module.css"
   "tailwind.config.js"
 )

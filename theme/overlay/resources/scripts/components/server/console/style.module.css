@@ -1,5 +1,5 @@
 .stat_block {
-    @apply flex items-center rounded-xl shadow-lg relative border;
+    @apply flex items-center rounded-xl shadow-lg relative border min-w-0;
     @apply col-span-3 md:col-span-2 lg:col-span-6;
     @apply px-3 py-2.5 md:p-3.5 lg:p-4;
     font-variant-numeric: tabular-nums;
@@ -7,6 +7,10 @@
     border-color: rgba(167, 139, 250, 0.18);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
+
+    &:first-child {
+        @apply col-span-6 sm:col-span-3 md:col-span-2 lg:col-span-6;
+    }
 
     & > .status_bar {
         @apply hidden;
@@ -25,17 +29,12 @@
 }
 
 .terminal {
-    @apply flex flex-col w-full rounded-xl overflow-hidden;
+    @apply flex flex-col w-full min-w-0 rounded-xl overflow-hidden;
     border: 1px solid rgba(167, 139, 250, 0.20);
     box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.8), 0 0 32px -18px rgba(124, 58, 237, 0.35);
 
     & .overflows_container {
-        @apply -ml-4 sm:ml-0;
-        width: calc(100% + 2rem);
-
-        @screen sm {
-            @apply w-full;
-        }
+        @apply w-full ml-0;
     }
 
     & > .container {

@@ -70,6 +70,15 @@ export const AuroraSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
         return () => window.removeEventListener('keydown', onKeyDown);
     }, []);
 
+    useEffect(() => {
+        if (!mobileOpen) return;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = prevOverflow;
+        };
+    }, [mobileOpen]);
+
     const onTriggerLogout = () => {
         setIsLoggingOut(true);
         http.post('/auth/logout').finally(() => {
@@ -99,7 +108,9 @@ export const AuroraSidebar: React.FC<Props> = ({ mode, serverName, serverId, to 
                         {serverName || name}
                     </Link>
                 </div>
-                <SearchContainer />
+                <div className="flex-shrink-0 ml-2">
+                    <SearchContainer />
+                </div>
             </header>
 
             {/* Mobile backdrop */}

@@ -32,9 +32,11 @@ export const ModVaultContainer: React.FC = () => {
     const [queue, setQueue] = useState<AddonSummary[]>([]);
     const [installingQueue, setInstallingQueue] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     const loadInitial = useCallback(async () => {
         setLoading(true);
+        setError(null);
         try {
             const [envRes, installedRes] = await Promise.all([
                 getEnvironment(uuid),
@@ -43,6 +45,9 @@ export const ModVaultContainer: React.FC = () => {
             setEnvironment(envRes.environment);
             setEnabledProviders(envRes.enabled_providers);
             setInstalled(installedRes);
+        } catch (err: any) {
+            const msg = err?.response?.data?.errors?.[0]?.detail || err?.message || 'Failed to load ModVault environment.';
+            setError(msg);
         } finally {
             setLoading(false);
         }
@@ -66,6 +71,7 @@ export const ModVaultContainer: React.FC = () => {
     const handleInstallQueue = async () => {
         if (!environment || queue.length === 0) return;
         setInstallingQueue(true);
+        setError(null);
         try {
             const newlyInstalled: InstalledAddon[] = [];
             for (const addon of queue) {
@@ -90,15 +96,41 @@ export const ModVaultContainer: React.FC = () => {
             }
             setInstalled((prev) => [...prev, ...newlyInstalled]);
             setQueue([]);
+        } catch (err: any) {
+            const msg = err?.response?.data?.errors?.[0]?.detail || err?.message || 'Failed to install queued addons.';
+            setError(msg);
         } finally {
             setInstallingQueue(false);
         }
     };
 
-    if (loading || !environment) {
+    if (loading) {
         return (
             <div className="mv-shell text-xs text-[#8b9ab0]">
                 Loading ModVault environment...
+            </div>
+        );
+    }
+
+    if (!environment) {
+        return (
+            <div className="mv-shell space-y-3">
+                <div
+                    className="rounded-lg px-4 py-3 text-sm text-rose-200 flex flex-wrap items-center justify-between gap-3"
+                    style={{
+                        backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                        border: '1px solid rgba(244, 63, 94, 0.38)',
+                    }}
+                >
+                    <span>{error || 'Unable to load ModVault environment.'}</span>
+                    <button
+                        type="button"
+                        onClick={loadInitial}
+                        className="mv-focusable px-3 py-1.5 rounded text-xs font-medium text-white bg-rose-600/80 hover:bg-rose-500 cursor-pointer"
+                    >
+                        Retry
+                    </button>
+                </div>
             </div>
         );
     }
@@ -108,6 +140,24 @@ export const ModVaultContainer: React.FC = () => {
 
     return (
         <div className="mv-shell">
+            {error && (
+                <div
+                    className="mb-4 rounded-lg px-4 py-3 text-xs text-rose-200 flex items-center justify-between gap-3"
+                    style={{
+                        backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                        border: '1px solid rgba(244, 63, 94, 0.38)',
+                    }}
+                >
+                    <span>{error}</span>
+                    <button
+                        type="button"
+                        onClick={() => setError(null)}
+                        className="mv-focusable px-2 py-0.5 rounded text-rose-100 hover:bg-white/10 cursor-pointer"
+                    >
+                        Dismiss
+                    </button>
+                </div>
+            )}
             <EnvironmentStrip
                 environment={environment}
                 installedCount={installed.length}
